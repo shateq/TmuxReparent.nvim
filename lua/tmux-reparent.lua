@@ -5,6 +5,11 @@ M.__on_exit = function(obj)
 end
 
 ---@return boolean
+M.is_in_tmux = function()
+  return vim.fn.getenv("TMUX") ~= vim.NIL
+end
+
+---@return boolean
 M.has_session = function()
   ---@type {code: number, signal: number, stderr: string, stdout: string}
   local obj = vim.system({ "tmux", "has-session" }, { text = true }):wait()
@@ -21,8 +26,13 @@ M.new_window = function(server_name)
 end
 
 ---@param target_session number
-M.detach_and_new_window = function(target_session)
+M.detach = function(target_session)
   target_session = target_session or 0
+
+  if M.is_in_tmux() then
+    vim.notify("Already in tmux session (TMUX envvar is not empty)")
+    return
+  end
 
   local server = vim.api.nvim_get_vvar("servername")
   if server == nil then
